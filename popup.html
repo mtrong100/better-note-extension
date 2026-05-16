@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickNote</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <polyline points="10 9 9 9 8 9"/>
+          </svg>
+          <span class="logo-text">QuickNote</span>
+        </div>
+        <button class="btn-icon sidebar-toggle-close" id="sidebarClose" title="Đóng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="" />
+      </div>
+
+      <div class="notes-list" id="notesList"></div>
+
+      <button class="btn-new-note" id="btnNewNote">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span id="btnNewNoteLabel">Ghi chú mới</span>
+      </button>
+    </aside>
+
+    <!-- MAIN EDITOR -->
+    <main class="editor-area">
+      <header class="topbar">
+        <button class="btn-icon" id="sidebarOpen" title="Danh sách ghi chú">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="15" y2="18"/></svg>
+        </button>
+
+        <div class="topbar-center">
+          <span class="save-indicator" id="saveIndicator">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span id="saveLabel">Đã lưu</span>
+          </span>
+        </div>
+
+        <div class="topbar-actions">
+          <!-- Font size -->
+          <div class="font-size-control" id="fontSizeControl">
+            <button class="btn-icon btn-sm" id="btnFontDown" title="Giảm cỡ chữ">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <span class="font-size-label" id="fontSizeLabel">14</span>
+            <button class="btn-icon btn-sm" id="btnFontUp" title="Tăng cỡ chữ">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+
+          <!-- Import / Export -->
+          <button class="btn-icon" id="btnImportExport" title="Import / Export">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </button>
+
+          <!-- Language toggle -->
+          <button class="btn-lang" id="btnLang" title="Chuyển ngôn ngữ">VI</button>
+
+          <!-- Theme toggle -->
+          <button class="btn-icon" id="btnTheme" title="Chủ đề">
+            <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/>
+              <line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </button>
+
+          <!-- Delete note -->
+          <button class="btn-icon btn-danger" id="btnDelete" title="Xoá ghi chú">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Formatting toolbar -->
+      <div class="format-bar" id="formatBar">
+        <button class="fmt-btn" data-cmd="bold" title="Đậm (Ctrl+B)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/><path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/></svg></button>
+        <button class="fmt-btn" data-cmd="italic" title="Nghiêng (Ctrl+I)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg></button>
+        <button class="fmt-btn" data-cmd="underline" title="Gạch chân (Ctrl+U)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v7a6 6 0 0 0 6 6 6 6 0 0 0 6-6V3"/><line x1="4" y1="21" x2="20" y2="21"/></svg></button>
+        <button class="fmt-btn" data-cmd="strikeThrough" title="Gạch ngang"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="20" y2="12"/><path d="M17.5 6.5C17.5 4.57 15.38 3 12.75 3c-2.76 0-5 1.34-5 3.5 0 2.17 2.24 3.5 5 3.5"/><path d="M6.5 17.5C6.5 19.43 8.62 21 11.25 21c2.76 0 5-1.34 5-3.5 0-2.17-2.24-3.5-5-3.5"/></svg></button>
+        <div class="fmt-divider"></div>
+        <button class="fmt-btn" data-cmd="insertUnorderedList" title="Danh sách"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg></button>
+        <button class="fmt-btn" data-cmd="insertOrderedList" title="Danh sách có số"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></button>
+        <div class="fmt-divider"></div>
+        <button class="fmt-btn" data-cmd="justifyLeft" title="Căn trái"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg></button>
+        <button class="fmt-btn" data-cmd="justifyCenter" title="Căn giữa"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
+        <div class="fmt-divider"></div>
+        <input type="color" id="colorPicker" class="color-picker" title="Màu chữ" value="#e2854e">
+        <button class="fmt-btn copy-btn" id="btnCopyAll" title="Sao chép toàn bộ">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+      </div>
+
+      <div class="editor-body">
+        <input type="text" class="note-title-input" id="noteTitleInput" placeholder="" maxlength="80" />
+        <div class="divider-line"></div>
+        <div class="note-content-editor" id="noteEditor" contenteditable="true" spellcheck="false"></div>
+        <div class="word-count" id="wordCount">0 từ · 0 ký tự</div>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState" style="display:none">
+        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.35">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <p id="emptyStateText">Chưa có ghi chú nào.<br/>Nhấn + để bắt đầu.</p>
+      </div>
+    </main>
+
+    <!-- Confirm Delete Modal -->
+    <div class="modal-overlay" id="deleteModal">
+      <div class="modal">
+        <div class="modal-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </div>
+        <h3 id="modalTitle">Xoá ghi chú?</h3>
+        <p id="modalDesc">Ghi chú này sẽ bị xoá vĩnh viễn và không thể khôi phục.</p>
+        <div class="modal-actions">
+          <button class="btn-cancel" id="btnCancelDelete">Huỷ</button>
+          <button class="btn-confirm-delete" id="btnConfirmDelete">Xoá</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Theme Picker Panel -->
+    <div class="theme-panel" id="themePanel">
+      <div class="theme-option" data-theme="system">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span id="themeSystem">Hệ thống</span>
+      </div>
+      <div class="theme-option" data-theme="light">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <span id="themeLight">Sáng</span>
+      </div>
+      <div class="theme-option" data-theme="dark">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span id="themeDark">Tối</span>
+      </div>
+    </div>
+
+    <!-- Import / Export Panel -->
+    <div class="ie-panel" id="iePanel">
+      <div class="ie-section-label" id="ieLabelExport">Xuất ghi chú</div>
+      <div class="ie-option" id="ieExportJson">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <div>
+          <span id="ieExportJsonLabel">Xuất tất cả (.json)</span>
+          <small id="ieExportJsonDesc">Sao lưu đầy đủ, có thể nhập lại</small>
+        </div>
+      </div>
+      <div class="ie-option" id="ieExportMd">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <div>
+          <span id="ieExportMdLabel">Xuất ghi chú này (.md)</span>
+          <small id="ieExportMdDesc">Markdown, mở được mọi nơi</small>
+        </div>
+      </div>
+      <div class="ie-option" id="ieExportTxt">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <div>
+          <span id="ieExportTxtLabel">Xuất ghi chú này (.txt)</span>
+          <small id="ieExportTxtDesc">Văn bản thuần, không định dạng</small>
+        </div>
+      </div>
+      <div class="ie-divider"></div>
+      <div class="ie-section-label" id="ieLabelImport">Nhập ghi chú</div>
+      <div class="ie-option" id="ieImportJson">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <div>
+          <span id="ieImportJsonLabel">Nhập từ .json</span>
+          <small id="ieImportJsonDesc">Khôi phục bản sao lưu QuickNote</small>
+        </div>
+      </div>
+      <div class="ie-option" id="ieImportTxt">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <div>
+          <span id="ieImportTxtLabel">Nhập từ .txt / .md</span>
+          <small id="ieImportTxtDesc">Tạo ghi chú mới từ tập tin văn bản</small>
+        </div>
+      </div>
+      <input type="file" id="fileInputJson" accept=".json" style="display:none">
+      <input type="file" id="fileInputTxt" accept=".txt,.md" style="display:none" multiple>
+    </div>
+
+    <!-- Import Confirm Modal -->
+    <div class="modal-overlay" id="importModal">
+      <div class="modal">
+        <div class="modal-icon modal-icon-import">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </div>
+        <h3 id="importModalTitle">Nhập ghi chú?</h3>
+        <p id="importModalDesc">Tìm thấy <strong id="importCount">0</strong> ghi chú. Chọn cách nhập:</p>
+        <div class="import-options">
+          <label class="import-radio">
+            <input type="radio" name="importMode" value="merge" checked>
+            <span id="importMergeLabel">Thêm vào danh sách hiện tại</span>
+          </label>
+          <label class="import-radio">
+            <input type="radio" name="importMode" value="replace">
+            <span id="importReplaceLabel">Thay thế toàn bộ (xoá ghi chú cũ)</span>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-cancel" id="btnCancelImport">Huỷ</button>
+          <button class="btn-confirm-import" id="btnConfirmImport">Nhập</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast"></div>
+
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
