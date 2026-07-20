@@ -1,5 +1,6 @@
 /* ============================================================
    QUICKNOTE EXTENSION — popup.js
+   Tác giả: gnort67 · cùng sự hỗ trợ của AI Claude (Anthropic)
    ============================================================ */
 
 // ── STORAGE HELPERS ──────────────────────────────────────────
@@ -29,17 +30,25 @@ const I18N = {
     themeDark: "Tối",
     copyTooltip: "Đã sao chép!",
     emptyState: "Chưa có ghi chú nào.\nNhấn + để bắt đầu.",
+    settingsLang: "Ngôn ngữ",
+    settingsTheme: "Giao diện",
+    settingsFont: "Cỡ chữ nội dung",
+    settingsFooter: "QuickNote · gnort67 & Claude AI",
     // import/export
     ieLabelExport: "Xuất ghi chú",
     ieLabelImport: "Nhập ghi chú",
     ieExportJson: "Xuất tất cả (.json)",
     ieExportJsonDesc: "Sao lưu đầy đủ, có thể nhập lại",
+    ieExportCsv: "Xuất tất cả (.csv)",
+    ieExportCsvDesc: "Mở được bằng Excel, Google Sheets",
     ieExportMd: "Xuất ghi chú này (.md)",
     ieExportMdDesc: "Markdown, mở được mọi nơi",
     ieExportTxt: "Xuất ghi chú này (.txt)",
     ieExportTxtDesc: "Văn bản thuần, không định dạng",
     ieImportJson: "Nhập từ .json",
     ieImportJsonDesc: "Khôi phục bản sao lưu QuickNote",
+    ieImportCsv: "Nhập từ .csv",
+    ieImportCsvDesc: "Cột title, content",
     ieImportTxt: "Nhập từ .txt / .md",
     ieImportTxtDesc: "Tạo ghi chú mới từ tập tin văn bản",
     importModalTitle: "Nhập ghi chú?",
@@ -53,6 +62,8 @@ const I18N = {
     toastImportDone: (n) => `Đã nhập ${n} ghi chú`,
     toastImportErr: "Tập tin không hợp lệ",
     toastNoNote: "Không có ghi chú để xuất",
+    toastCopied: "Đã sao chép nội dung!",
+    toastCopyEmpty: "Ghi chú đang trống",
   },
   en: {
     searchPlaceholder: "Search notes…",
@@ -74,17 +85,25 @@ const I18N = {
     themeDark: "Dark",
     copyTooltip: "Copied!",
     emptyState: "No notes yet.\nPress + to start.",
+    settingsLang: "Language",
+    settingsTheme: "Appearance",
+    settingsFont: "Content font size",
+    settingsFooter: "QuickNote · gnort67 & Claude AI",
     // import/export
     ieLabelExport: "Export notes",
     ieLabelImport: "Import notes",
     ieExportJson: "Export all (.json)",
     ieExportJsonDesc: "Full backup, re-importable",
+    ieExportCsv: "Export all (.csv)",
+    ieExportCsvDesc: "Opens in Excel, Google Sheets",
     ieExportMd: "Export this note (.md)",
     ieExportMdDesc: "Markdown, opens anywhere",
     ieExportTxt: "Export this note (.txt)",
     ieExportTxtDesc: "Plain text, no formatting",
     ieImportJson: "Import from .json",
     ieImportJsonDesc: "Restore a QuickNote backup",
+    ieImportCsv: "Import from .csv",
+    ieImportCsvDesc: "Columns: title, content",
     ieImportTxt: "Import from .txt / .md",
     ieImportTxtDesc: "Create new notes from text files",
     importModalTitle: "Import notes?",
@@ -98,12 +117,14 @@ const I18N = {
     toastImportDone: (n) => `Imported ${n} note(s)`,
     toastImportErr: "Invalid file format",
     toastNoNote: "No note to export",
+    toastCopied: "Content copied!",
+    toastCopyEmpty: "Note is empty",
   },
 };
 
 // ── STATE ─────────────────────────────────────────────────────
 let state = {
-  notes: [], // [{id, title, content, updatedAt}]
+  notes: [], // [{id, title, content, updatedAt}]  content is PLAIN TEXT
   activeId: null,
   lang: "vi",
   theme: "system",
@@ -127,10 +148,24 @@ const saveLabel = $("saveLabel");
 const wordCount = $("wordCount");
 const emptyState = $("emptyState");
 const deleteModal = $("deleteModal");
-const themePanel = $("themePanel");
+const settingsPanel = $("settingsPanel");
 const fontSizeLabel = $("fontSizeLabel");
-const btnLang = $("btnLang");
 const btnNewNoteLabel = $("btnNewNoteLabel");
+
+// ── MIGRATION: old notes stored rich-text HTML, convert to plain text ──
+function htmlToPlainText(html) {
+  if (!html) return "";
+  // Quick check: if it doesn't look like HTML, return as-is
+  if (!/[<>]/.test(html)) return html;
+  const d = document.createElement("div");
+  d.innerHTML = html;
+  d.querySelectorAll("br").forEach((el) => el.replaceWith("\n"));
+  d.querySelectorAll("p, div, li").forEach((el) => {
+    el.insertAdjacentText("afterend", "\n");
+  });
+  const text = d.textContent || d.innerText || "";
+  return text.replace(/\n{3,}/g, "\n\n").trim();
+}
 
 // ── INIT ──────────────────────────────────────────────────────
 async function init() {
@@ -143,7 +178,10 @@ async function init() {
     "sidebarOpen",
   ]);
 
-  state.notes = saved.notes || [];
+  state.notes = (saved.notes || []).map((n) => ({
+    ...n,
+    content: htmlToPlainText(n.content),
+  }));
   state.activeId = saved.activeId || null;
   state.lang = saved.lang || "vi";
   state.theme = saved.theme || "system";
@@ -177,13 +215,14 @@ function t(key, ...args) {
 
 function applyLang(lang) {
   state.lang = lang;
-  btnLang.textContent = lang === "vi" ? "VI" : "EN";
-  btnLang.title =
-    lang === "vi" ? "Switch to English" : "Chuyển sang tiếng Việt";
+
+  document.querySelectorAll(".lang-option").forEach((el) => {
+    el.classList.toggle("active", el.dataset.lang === lang);
+  });
 
   searchInput.placeholder = t("searchPlaceholder");
   noteTitleInput.placeholder = t("titlePlaceholder");
-  noteEditor.setAttribute("data-placeholder", t("contentPlaceholder"));
+  noteEditor.placeholder = t("contentPlaceholder");
   $("btnNewNoteLabel").textContent = t("newNote");
   saveLabel.textContent = t("saved");
   $("themeSystem").textContent = t("themeSystem");
@@ -194,17 +233,27 @@ function applyLang(lang) {
   $("btnCancelDelete").textContent = t("cancel");
   $("btnConfirmDelete").textContent = t("delete");
 
+  // settings panel
+  $("settingsLangLabel").textContent = t("settingsLang");
+  $("settingsThemeLabel").textContent = t("settingsTheme");
+  $("settingsFontLabel").textContent = t("settingsFont");
+  $("settingsFooter").textContent = t("settingsFooter");
+
   // import/export panel
   $("ieLabelExport").textContent = t("ieLabelExport");
   $("ieLabelImport").textContent = t("ieLabelImport");
   $("ieExportJsonLabel").textContent = t("ieExportJson");
   $("ieExportJsonDesc").textContent = t("ieExportJsonDesc");
+  $("ieExportCsvLabel").textContent = t("ieExportCsv");
+  $("ieExportCsvDesc").textContent = t("ieExportCsvDesc");
   $("ieExportMdLabel").textContent = t("ieExportMd");
   $("ieExportMdDesc").textContent = t("ieExportMdDesc");
   $("ieExportTxtLabel").textContent = t("ieExportTxt");
   $("ieExportTxtDesc").textContent = t("ieExportTxtDesc");
   $("ieImportJsonLabel").textContent = t("ieImportJson");
   $("ieImportJsonDesc").textContent = t("ieImportJsonDesc");
+  $("ieImportCsvLabel").textContent = t("ieImportCsv");
+  $("ieImportCsvDesc").textContent = t("ieImportCsvDesc");
   $("ieImportTxtLabel").textContent = t("ieImportTxt");
   $("ieImportTxtDesc").textContent = t("ieImportTxtDesc");
   $("importModalTitle").textContent = t("importModalTitle");
@@ -231,16 +280,6 @@ function applyTheme(theme) {
     "data-theme",
     isDark ? "dark" : "light",
   );
-
-  // Update icon
-  const icon = $("themeIcon");
-  if (theme === "dark") {
-    icon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
-  } else if (theme === "light") {
-    icon.innerHTML = `<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>`;
-  } else {
-    icon.innerHTML = `<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>`;
-  }
 
   // Mark active option
   document.querySelectorAll(".theme-option").forEach((el) => {
@@ -291,7 +330,7 @@ function openNote(id) {
 
   state.activeId = id;
   noteTitleInput.value = note.title;
-  noteEditor.innerHTML = note.content;
+  noteEditor.value = note.content;
 
   updateWordCount();
   renderNotesList();
@@ -305,7 +344,7 @@ function deleteNote(id) {
   if (state.notes.length === 0) {
     state.activeId = null;
     noteTitleInput.value = "";
-    noteEditor.innerHTML = "";
+    noteEditor.value = "";
     showEmptyState(true);
   } else {
     const next = state.notes[0];
@@ -321,7 +360,7 @@ function saveCurrentNote() {
   if (!note) return;
 
   note.title = noteTitleInput.value.trim();
-  note.content = noteEditor.innerHTML;
+  note.content = noteEditor.value;
   note.updatedAt = Date.now();
 
   // Re-sort by updatedAt
@@ -351,7 +390,7 @@ function renderNotesList() {
     ? state.notes.filter(
         (n) =>
           n.title.toLowerCase().includes(query) ||
-          stripHtml(n.content).toLowerCase().includes(query),
+          n.content.toLowerCase().includes(query),
       )
     : state.notes;
 
@@ -371,7 +410,7 @@ function renderNotesList() {
     card.dataset.id = note.id;
 
     const displayTitle = note.title || t("untitled");
-    const preview = stripHtml(note.content).slice(0, 60);
+    const preview = note.content.replace(/\s+/g, " ").trim().slice(0, 60);
     const dateStr = formatDate(note.updatedAt);
 
     card.innerHTML = `
@@ -390,9 +429,9 @@ function renderNotesList() {
 
 // ── WORD COUNT ────────────────────────────────────────────────
 function updateWordCount() {
-  const text = stripHtml(noteEditor.innerHTML).trim();
+  const text = noteEditor.value.trim();
   const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
-  const chars = text.length;
+  const chars = noteEditor.value.length;
   wordCount.textContent = t("wordCount", words, chars);
 }
 
@@ -405,32 +444,22 @@ function showEmptyState(show) {
   wordCount.style.display = show ? "none" : "";
 }
 
-// ── FORMAT ────────────────────────────────────────────────────
-function execFormat(cmd, val) {
-  noteEditor.focus();
-  document.execCommand(cmd, false, val || null);
-  triggerSave();
-}
-
-// ── COPY ALL ──────────────────────────────────────────────────
-function copyAll() {
-  const text = stripHtml(noteEditor.innerHTML);
-  const title = noteTitleInput.value;
-  const full = title ? title + "\n\n" + text : text;
-  navigator.clipboard.writeText(full).then(() => {
-    const btn = $("btnCopyAll");
+// ── COPY CONTENT ONLY (not the title) ───────────────────────────
+function copyContent() {
+  const text = noteEditor.value;
+  if (!text.trim()) {
+    showToast(t("toastCopyEmpty"));
+    return;
+  }
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = $("btnCopyContent");
     btn.classList.add("copied");
     setTimeout(() => btn.classList.remove("copied"), 1500);
+    showToast(t("toastCopied"));
   });
 }
 
 // ── HELPERS ───────────────────────────────────────────────────
-function stripHtml(html) {
-  const d = document.createElement("div");
-  d.innerHTML = html;
-  return d.textContent || d.innerText || "";
-}
-
 function escHtml(str) {
   return str
     .replace(/&/g, "&amp;")
@@ -490,7 +519,7 @@ function exportAllJson() {
     return;
   }
   const payload = JSON.stringify(
-    { version: 1, exported: Date.now(), notes: state.notes },
+    { version: 2, exported: Date.now(), notes: state.notes },
     null,
     2,
   );
@@ -499,26 +528,100 @@ function exportAllJson() {
   showToast(t("toastExportJson", state.notes.length));
 }
 
-function htmlToMarkdown(html) {
-  const d = document.createElement("div");
-  d.innerHTML = html;
-  // Simple conversion: block elements → newlines, strip remaining tags
-  d.querySelectorAll("p, div, br").forEach((el) => {
-    el.insertAdjacentText("afterend", "\n");
-  });
-  d.querySelectorAll("li").forEach((el) => {
-    el.insertAdjacentText("beforebegin", "- ");
-    el.insertAdjacentText("afterend", "\n");
-  });
-  d.querySelectorAll("strong, b").forEach((el) => {
-    el.insertAdjacentText("beforebegin", "**");
-    el.insertAdjacentText("afterend", "**");
-  });
-  d.querySelectorAll("em, i").forEach((el) => {
-    el.insertAdjacentText("beforebegin", "_");
-    el.insertAdjacentText("afterend", "_");
-  });
-  return (d.textContent || "").replace(/\n{3,}/g, "\n\n").trim();
+// ── CSV helpers ──────────────────────────────────────────────
+function csvField(value) {
+  const s = String(value ?? "");
+  if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+
+function notesToCsv(notes) {
+  const header = "title,content,updatedAt";
+  const rows = notes.map((n) =>
+    [csvField(n.title), csvField(n.content), csvField(n.updatedAt)].join(","),
+  );
+  return [header, ...rows].join("\r\n");
+}
+
+function exportAllCsv() {
+  if (state.notes.length === 0) {
+    showToast(t("toastNoNote"));
+    return;
+  }
+  const csv = "\uFEFF" + notesToCsv(state.notes); // BOM for Excel + Unicode
+  const date = new Date().toISOString().slice(0, 10);
+  downloadFile(`quicknote-backup-${date}.csv`, csv, "text/csv");
+  showToast(t("toastExportJson", state.notes.length));
+}
+
+// Minimal RFC4180-style CSV parser (handles quotes, commas, newlines)
+function parseCsvRows(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += c;
+      }
+    } else if (c === '"') {
+      inQuotes = true;
+    } else if (c === ",") {
+      row.push(field);
+      field = "";
+    } else if (c === "\n") {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = "";
+    } else if (c === "\r") {
+      // skip, \n handles the line break
+    } else {
+      field += c;
+    }
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows;
+}
+
+function parseCsvFile(text) {
+  const clean = text.replace(/^\uFEFF/, "");
+  const rows = parseCsvRows(clean).filter((r) => r.some((f) => f !== ""));
+  if (rows.length === 0) return [];
+
+  const header = rows[0].map((h) => h.trim().toLowerCase());
+  const hasHeader = header.includes("title") || header.includes("content");
+  const titleIdx = hasHeader ? header.indexOf("title") : 0;
+  const contentIdx = hasHeader ? header.indexOf("content") : 1;
+  const updatedIdx = hasHeader ? header.indexOf("updatedat") : 2;
+  const dataRows = hasHeader ? rows.slice(1) : rows;
+
+  return dataRows
+    .map((r) => ({
+      id: genId(),
+      title: String(r[titleIdx] ?? "").trim(),
+      content: String(r[contentIdx] ?? ""),
+      updatedAt: Number(r[updatedIdx]) || Date.now(),
+    }))
+    .filter((n) => n.title || n.content);
+}
+
+function htmlToMarkdown(text) {
+  // content is now plain text; markdown export is essentially the text itself
+  return text;
 }
 
 function exportCurrentMd() {
@@ -543,7 +646,7 @@ function exportCurrentTxt() {
     return;
   }
   const title = note.title || t("untitled");
-  const body = stripHtml(note.content);
+  const body = note.content;
   const content = title
     ? `${title}\n${"─".repeat(Math.min(title.length, 40))}\n\n${body}`
     : body;
@@ -565,7 +668,7 @@ function parseJsonFile(text) {
     .map((n) => ({
       id: genId(),
       title: String(n.title || ""),
-      content: String(n.content || ""),
+      content: htmlToPlainText(String(n.content || "")),
       updatedAt: n.updatedAt || Date.now(),
     }));
 }
@@ -573,7 +676,6 @@ function parseJsonFile(text) {
 function parseTxtFile(text, filename) {
   const title =
     filename.replace(/\.(txt|md)$/i, "").slice(0, 80) || t("untitled");
-  // For markdown: remove leading # heading and use as title if present
   const lines = text.split("\n");
   let noteTitle = title;
   let body = text;
@@ -581,13 +683,8 @@ function parseTxtFile(text, filename) {
     noteTitle = lines[0].replace(/^#+\s*/, "").trim() || title;
     body = lines.slice(1).join("\n").trim();
   }
-  // Convert simple markdown to minimal HTML
-  const html = body
-    .split("\n\n")
-    .map((para) => `<p>${para.replace(/\n/g, "<br>")}</p>`)
-    .join("");
   return [
-    { id: genId(), title: noteTitle, content: html, updatedAt: Date.now() },
+    { id: genId(), title: noteTitle, content: body, updatedAt: Date.now() },
   ];
 }
 
@@ -605,7 +702,6 @@ function doImport() {
   if (mode === "replace") {
     state.notes = [...pendingImportNotes];
   } else {
-    // merge: avoid duplicates by title+content fingerprint
     state.notes = [...pendingImportNotes, ...state.notes];
   }
   state.notes.sort((a, b) => b.updatedAt - a.updatedAt);
@@ -637,24 +733,14 @@ function bindEvents() {
   // Title input
   noteTitleInput.addEventListener("input", triggerSave);
 
-  // Editor input
+  // Editor input (plain-text textarea; paste is always plain text natively)
   noteEditor.addEventListener("input", () => {
     updateWordCount();
     triggerSave();
   });
 
-  // Format bar buttons
-  document.querySelectorAll(".fmt-btn[data-cmd]").forEach((btn) => {
-    btn.addEventListener("click", () => execFormat(btn.dataset.cmd));
-  });
-
-  // Color picker
-  $("colorPicker").addEventListener("input", (e) => {
-    execFormat("foreColor", e.target.value);
-  });
-
-  // Copy all
-  $("btnCopyAll").addEventListener("click", copyAll);
+  // Copy content only (never the title)
+  $("btnCopyContent").addEventListener("click", copyContent);
 
   // Font size
   $("btnFontDown").addEventListener("click", () => {
@@ -664,11 +750,34 @@ function bindEvents() {
     if (state.fontSize < 26) applyFontSize(state.fontSize + 1);
   });
 
-  // Language
-  btnLang.addEventListener("click", () => {
-    const newLang = state.lang === "vi" ? "en" : "vi";
-    applyLang(newLang);
-    store.set({ lang: newLang });
+  // Language switch (inside settings panel)
+  document.querySelectorAll(".lang-option").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const newLang = btn.dataset.lang;
+      applyLang(newLang);
+      store.set({ lang: newLang });
+    });
+  });
+
+  // ── Settings panel ──
+  const btnSettings = $("btnSettings");
+  btnSettings.addEventListener("click", (e) => {
+    e.stopPropagation();
+    settingsPanel.classList.toggle("visible");
+    $("iePanel").classList.remove("visible");
+  });
+
+  document.querySelectorAll(".theme-option").forEach((opt) => {
+    opt.addEventListener("click", (e) => {
+      e.stopPropagation();
+      applyTheme(opt.dataset.theme);
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!settingsPanel.contains(e.target) && e.target !== btnSettings) {
+      settingsPanel.classList.remove("visible");
+    }
   });
 
   // ── Import / Export panel ──
@@ -678,13 +787,19 @@ function bindEvents() {
   btnIE.addEventListener("click", (e) => {
     e.stopPropagation();
     iePanel.classList.toggle("visible");
-    $("themePanel").classList.remove("visible");
+    settingsPanel.classList.remove("visible");
   });
 
   // Export JSON (all notes)
   $("ieExportJson").addEventListener("click", () => {
     iePanel.classList.remove("visible");
     exportAllJson();
+  });
+
+  // Export CSV (all notes)
+  $("ieExportCsv").addEventListener("click", () => {
+    iePanel.classList.remove("visible");
+    exportAllCsv();
   });
 
   // Export Markdown (current note)
@@ -712,6 +827,29 @@ function bindEvents() {
     try {
       const text = await file.text();
       const notes = parseJsonFile(text);
+      if (notes.length === 0) {
+        showToast(t("toastImportErr"));
+        return;
+      }
+      openImportConfirm(notes);
+    } catch {
+      showToast(t("toastImportErr"));
+    }
+  });
+
+  // Import CSV
+  $("ieImportCsv").addEventListener("click", () => {
+    iePanel.classList.remove("visible");
+    $("fileInputCsv").value = "";
+    $("fileInputCsv").click();
+  });
+
+  $("fileInputCsv").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const notes = parseCsvFile(text);
       if (notes.length === 0) {
         showToast(t("toastImportErr"));
         return;
@@ -775,28 +913,6 @@ function bindEvents() {
     }
   });
 
-  // Theme button (open panel)
-  $("btnTheme").addEventListener("click", (e) => {
-    e.stopPropagation();
-    themePanel.classList.toggle("visible");
-  });
-
-  // Theme options
-  document.querySelectorAll(".theme-option").forEach((opt) => {
-    opt.addEventListener("click", (e) => {
-      e.stopPropagation();
-      applyTheme(opt.dataset.theme);
-      themePanel.classList.remove("visible");
-    });
-  });
-
-  // Close theme panel on outside click
-  document.addEventListener("click", (e) => {
-    if (!themePanel.contains(e.target) && e.target !== $("btnTheme")) {
-      themePanel.classList.remove("visible");
-    }
-  });
-
   // Delete note
   $("btnDelete").addEventListener("click", () => {
     if (!state.activeId) return;
@@ -826,41 +942,21 @@ function bindEvents() {
   // Keyboard shortcuts
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey) {
-      if (e.key === "b") {
-        e.preventDefault();
-        execFormat("bold");
-      }
-      if (e.key === "i") {
-        e.preventDefault();
-        execFormat("italic");
-      }
-      if (e.key === "u") {
-        e.preventDefault();
-        execFormat("underline");
-      }
       if (e.key === "n" && e.shiftKey) {
         e.preventDefault();
         createNote();
       }
+      if (e.key === "c" && e.shiftKey) {
+        e.preventDefault();
+        copyContent();
+      }
     }
     if (e.key === "Escape") {
       deleteModal.classList.remove("visible");
-      themePanel.classList.remove("visible");
+      settingsPanel.classList.remove("visible");
       $("iePanel").classList.remove("visible");
       $("importModal").classList.remove("visible");
     }
-  });
-
-  // Focus editor styles sync (format bar active state)
-  noteEditor.addEventListener("keyup", syncFormatState);
-  noteEditor.addEventListener("mouseup", syncFormatState);
-}
-
-function syncFormatState() {
-  ["bold", "italic", "underline", "strikeThrough"].forEach((cmd) => {
-    const active = document.queryCommandState(cmd);
-    const btn = document.querySelector(`.fmt-btn[data-cmd="${cmd}"]`);
-    if (btn) btn.classList.toggle("active", active);
   });
 }
 
