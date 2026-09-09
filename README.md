@@ -1,137 +1,156 @@
-# 📝 QuickNote / Ghi Chú
+<div align="center">
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg?style=for-the-badge)](https://github.com/yourusername/quicknote)
-[![Manifest](https://img.shields.io/badge/Manifest-V3-orange.svg?style=for-the-badge)](https://developer.chrome.com/docs/extensions/mv3/intro/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg?style=for-the-badge)](LICENSE)
+<img src="icons/icon128.png" width="88" height="88" alt="QuickNote logo" />
 
-**🌐 Language / Ngôn ngữ:** [English](#-english) · [Tiếng Việt](#-tiếng-việt)
+# QuickNote
 
----
+**Ghi chú nhanh, riêng tư, theo phong cách Material Design 3**
+**A fast, private note-taking extension styled with Material Design 3**
 
-## 🇬🇧 English
+[Tính năng](#-tính-năng--features) ·
+[Cài đặt](#-cài-đặt--installation) ·
+[Sử dụng](#-sử-dụng--usage) ·
+[Cấu trúc dự án](#-cấu-trúc-dự-án--project-structure) ·
+[Quyền riêng tư](#-quyền-riêng-tư--privacy) ·
+[Giấy phép](#-giấy-phép--license)
 
-**QuickNote** is a lightweight, high-performance note-taking extension for capturing ideas, tasks, and notes instantly. With a minimalist design and a modern indigo color palette, QuickNote turns your browser into a focused workspace.
-
-### ✨ Features
-
-- **🚀 Instant access**: Open with a click and start writing right away.
-- **🎨 Modern UI**: Intuitive indigo/violet color palette, soft rounded corners, smooth transitions.
-- **🌗 3 appearance modes**: **Light**, **Dark**, and **System**, switchable from Settings.
-- **📝 Plain-text editor**: Pasting content from anywhere always inserts plain text — no more stray background colors or odd formatting leaking in from the source.
-- **🌍 Bilingual**: Full support for **English** and **Vietnamese**, toggle in Settings.
-- **💾 Auto-save**: Notes are saved automatically to your browser's local storage.
-- **🔍 Fast search**: Find any note instantly by title or content.
-- **📊 Real-time stats**: Live word and character counts while you write.
-- **📋 Dedicated content copy**: The copy button copies only the note **content**, never the title.
-- **⚙️ Unified Settings panel**: Adjust font size, appearance, and language all in one place.
-- **📤 Flexible import/export**:
-  - **Full backup**: Export all notes to `.json` or `.csv` (opens in Excel, Google Sheets), re-importable anytime.
-  - **Single-note export**: Save the current note as `.md` (Markdown) or `.txt` (plain text).
-  - **Bulk import**: Restore a `.json`/`.csv` backup, or import multiple `.txt`/`.md` files as new notes at once.
-
-### 🛠️ Installation
-
-#### For developers / manual loading
-1. Clone this repository or download it as a ZIP.
-2. Open your browser and go to `chrome://extensions/`.
-3. Enable **Developer mode** (top-right toggle).
-4. Click **Load unpacked** and select the folder containing this extension.
-5. Pin **QuickNote** to your toolbar for the best experience!
-
-### 🖥️ Usage
-
-- **New note**: Click the `+` button in the sidebar.
-- **Language / appearance / font size**: Click the ⚙️ (Settings) icon in the toolbar.
-- **Search**: Use the search bar in the notes list.
-- **Copy content**: Click the copy icon in the toolbar — only the content is copied, never the title.
-- **Import / Export**: Click the arrow icon in the toolbar to choose an export format (`.json`, `.csv`, `.md`, `.txt`) or an import source (`.json`, `.csv`, `.txt`/`.md`).
-
-### 🏗️ Tech stack
-
-- **Core**: Vanilla JavaScript (ES6+), HTML5, CSS3.
-- **Storage**: `chrome.storage.local` for persistent data.
-- **Design system**: CSS variables for Light/Dark theming.
-- **Typography**: [Be Vietnam Pro](https://fonts.google.com/specimen/Be+Vietnam+Pro) across the whole UI, [Playfair Display](https://fonts.google.com/specimen/Playfair+Display) for the logo.
-- **Icons**: Hand-crafted SVG icons for maximum performance.
-
-### 🩹 Fixes & improvements (v1.1.0)
-
-- Removed the rich-text formatting toolbar (bold/italic/color…) — the editor is now plain text, lighter and more stable.
-- Fixed pasted text carrying stray background colors / formatting — pasting now always yields plain text.
-- Merged Language, Appearance, and Font size into a single **Settings** panel.
-- Added a dedicated **Copy content** button (never copies the title).
-- Added **CSV** import/export support.
-- Refreshed the color palette with a modern indigo/violet tone.
-
-### 📄 License
-
-Released under the MIT License — see the [LICENSE](LICENSE) file for details.
-
-<p align="center">
-  Built by <strong>gnort67</strong> · with the help of AI <strong>Claude</strong> (Anthropic) ❤️
-</p>
+</div>
 
 ---
 
-## 🇻🇳 Tiếng Việt
+> 🇻🇳 Tài liệu này gồm hai phần: **Tiếng Việt** trước, **English** sau mỗi mục.
+> 🇬🇧 This document is bilingual: **Vietnamese** first, **English** right after each section.
 
-**QuickNote** là tiện ích ghi chú nhanh, gọn nhẹ, hiệu năng cao dành cho việc ghi lại ý tưởng, công việc, và ghi chú tức thì. Với thiết kế tối giản, gam màu indigo hiện đại và các tính năng thực dụng, QuickNote biến trình duyệt của bạn thành không gian làm việc tập trung.
+## ✨ Tính năng · Features
 
-### ✨ Tính năng
+| | Tiếng Việt | English |
+|---|---|---|
+| ⚡ | Mở tức thì từ thanh công cụ trình duyệt, tự động lưu khi gõ | Instant access from the toolbar, autosaves as you type |
+| 🎨 | Giao diện chuẩn **Material Design 3** — màu sắc hài hoà, bo góc mềm, hiệu ứng ripple | True **Material Design 3** interface — harmonious colour roles, soft shapes, ripple feedback |
+| 🌐 | Song ngữ **Tiếng Việt / English**, chuyển đổi tức thì, font **Be Vietnam Pro** | Bilingual **Vietnamese / English**, instant switching, **Be Vietnam Pro** font |
+| 📌 | Ghim ghi chú quan trọng lên đầu danh sách | Pin important notes to the top of the list |
+| 🏷️ | Gắn nhãn màu (7 màu) để phân loại trực quan | 7 colour labels for at-a-glance organisation |
+| 🗑️ | Thùng rác an toàn — khôi phục trong vòng 30 ngày, có nút **Hoàn tác** ngay sau khi xoá | Safety-net Trash — restore within 30 days, with an **Undo** action right after deleting |
+| 🔀 | Sắp xếp theo ngày sửa, ngày tạo hoặc tiêu đề A–Z | Sort by last edited, date created, or title A–Z |
+| 📄 | Nhân bản ghi chú chỉ với một cú nhấp | Duplicate a note in a single click |
+| 📤 | Xuất/nhập ghi chú: `.json`, `.csv`, `.md`, `.txt` | Import/export notes: `.json`, `.csv`, `.md`, `.txt` |
+| ⚙️ | **Trang Cài đặt riêng** — ngôn ngữ, giao diện, cỡ chữ, độ trễ tự lưu, màu mặc định | **Dedicated Settings page** — language, theme, font size, autosave delay, default colour |
+| 💾 | **Xuất / nhập tệp cài đặt** để đồng bộ nhanh giữa các máy | **Export/import a settings file** to sync preferences across machines |
+| 🌗 | 3 chế độ giao diện: Sáng / Tối / Theo hệ thống | 3 theme modes: Light / Dark / Follow system |
+| ⌨️ | Phím tắt cho các thao tác thường dùng | Keyboard shortcuts for common actions |
+| 🔒 | Không máy chủ, không theo dõi, không quảng cáo — mọi dữ liệu chỉ lưu cục bộ | No server, no tracking, no ads — everything stays on your device |
 
-- **🚀 Truy cập tức thì**: Mở bằng một cú nhấp và bắt đầu viết ngay.
-- **🎨 Giao diện hiện đại**: Bảng màu indigo/tím trực quan, bo góc mềm mại, chuyển động mượt.
-- **🌗 3 chế độ giao diện**: **Sáng**, **Tối**, và **Theo hệ thống**, chọn nhanh trong mục Cài đặt.
-- **📝 Soạn thảo văn bản thuần**: Dán (paste) nội dung từ bất kỳ đâu luôn hiển thị dạng văn bản thuần — không còn lỗi dính màu nền hay định dạng lạ từ nguồn dán vào.
-- **🌍 Song ngữ**: Hỗ trợ đầy đủ **Tiếng Việt** và **English**, chuyển đổi trong mục Cài đặt.
-- **💾 Tự động lưu**: Ghi chú được lưu tự động vào bộ nhớ cục bộ của trình duyệt.
-- **🔍 Tìm kiếm nhanh**: Tìm ghi chú theo tiêu đề hoặc nội dung.
-- **📊 Thống kê thời gian thực**: Theo dõi số từ và số ký tự khi soạn thảo.
-- **📋 Sao chép nội dung riêng biệt**: Nút sao chép chỉ lấy **nội dung** ghi chú, không kèm tiêu đề.
-- **⚙️ Mục Cài đặt tập trung**: Điều chỉnh cỡ chữ, giao diện và ngôn ngữ ở cùng một nơi.
-- **📤 Nhập / Xuất linh hoạt**:
-  - **Sao lưu đầy đủ**: Xuất toàn bộ ghi chú ra tệp `.json` hoặc `.csv` (mở được bằng Excel, Google Sheets), nhập lại bất cứ lúc nào.
-  - **Xuất từng ghi chú**: Lưu ghi chú hiện tại dưới dạng `.md` (Markdown) hoặc `.txt` (văn bản thuần).
-  - **Nhập hàng loạt**: Khôi phục bản sao lưu `.json`/`.csv`, hoặc nhập nhiều tệp `.txt`/`.md` cùng lúc thành các ghi chú mới.
+---
 
-### 🛠️ Cài đặt
+## 📦 Cài đặt · Installation
 
-#### Dành cho lập trình viên / Cài thủ công
-1. Clone repository này hoặc tải về dưới dạng ZIP.
-2. Mở trình duyệt và truy cập `chrome://extensions/`.
-3. Bật **Chế độ nhà phát triển** (Developer mode, góc trên bên phải).
-4. Nhấn **Load unpacked** (Tải tiện ích đã giải nén) và chọn thư mục chứa tiện ích này.
-5. Ghim **QuickNote** lên thanh công cụ để truy cập nhanh nhất!
+QuickNote hiện được phân phối dưới dạng mã nguồn (chưa phát hành trên Chrome Web Store), vì vậy hãy cài đặt theo kiểu **tiện ích chưa đóng gói (Load unpacked)**:
+QuickNote currently ships as source code (not yet published on the Chrome Web Store), so install it as an **unpacked extension**:
 
-### 🖥️ Hướng dẫn sử dụng
+1. **Tải & giải nén** dự án này ra một thư mục bất kỳ.
+   **Download & unzip** this project to any folder.
+2. Mở `chrome://extensions` (Chrome/Brave) hoặc `edge://extensions` (Edge).
+   Open `chrome://extensions` (Chrome/Brave) or `edge://extensions` (Edge).
+3. Bật **Developer mode** (Chế độ dành cho nhà phát triển) ở góc trên bên phải.
+   Turn on **Developer mode** in the top-right corner.
+4. Nhấn **Load unpacked** và chọn thư mục `quicknote-extension` vừa giải nén.
+   Click **Load unpacked** and select the unzipped `quicknote-extension` folder.
+5. Ghim QuickNote lên thanh công cụ để truy cập nhanh.
+   Pin QuickNote to your toolbar for quick access.
 
-- **Tạo ghi chú mới**: Nhấn nút `+` ở thanh bên.
-- **Chuyển ngôn ngữ / giao diện / cỡ chữ**: Nhấn icon ⚙️ (Cài đặt) trên thanh công cụ.
-- **Tìm kiếm**: Dùng thanh tìm kiếm trong danh sách ghi chú.
-- **Sao chép nội dung**: Nhấn icon sao chép trên thanh công cụ — chỉ nội dung được sao chép, không kèm tiêu đề.
-- **Nhập / Xuất**: Nhấn icon mũi tên trên thanh công cụ để chọn định dạng xuất (`.json`, `.csv`, `.md`, `.txt`) hoặc nhập (`.json`, `.csv`, `.txt`/`.md`).
+A step-by-step visual guide is also built into the extension itself — click the ℹ️ **About** icon in the popup toolbar to open the landing page, which includes the same instructions.
 
-### 🏗️ Công nghệ sử dụng
+---
 
-- **Lõi**: Vanilla JavaScript (ES6+), HTML5, CSS3.
-- **Lưu trữ**: `chrome.storage.local` để lưu dữ liệu bền vững.
-- **Hệ thống thiết kế**: CSS Variables tuỳ biến cho từng chủ đề (Sáng/Tối).
-- **Font chữ**: [Be Vietnam Pro](https://fonts.google.com/specimen/Be+Vietnam+Pro) cho toàn bộ giao diện, [Playfair Display](https://fonts.google.com/specimen/Playfair+Display) cho logo.
-- **Biểu tượng**: SVG được vẽ thủ công để tối ưu hiệu năng.
+## 🚀 Sử dụng · Usage
 
-### 🩹 Các bản sửa lỗi & cải tiến (v1.1.0)
+### Ghi chú (Popup) · Notes (Popup)
 
-- Bỏ thanh công cụ định dạng văn bản (bold/italic/màu chữ…) không cần thiết, chuyển ô soạn thảo sang văn bản thuần để nhẹ và ổn định hơn.
-- Sửa lỗi dán văn bản bị dính màu nền / định dạng lạ từ nguồn khác — nay dán vào luôn là văn bản thuần.
-- Gộp Ngôn ngữ, Giao diện, Cỡ chữ vào một mục **Cài đặt** duy nhất, gọn gàng hơn.
-- Thêm nút **Sao chép nội dung** riêng biệt (không copy kèm tiêu đề).
-- Hỗ trợ nhập/xuất thêm định dạng **CSV**.
-- Làm mới bảng màu theo tông indigo/tím hiện đại, trực quan hơn.
+- **Ghi chú mới / New note** — nút nổi ở cuối thanh bên · the extended button at the bottom of the sidebar.
+- **Tìm kiếm / Search** — lọc theo tiêu đề và nội dung · filters by title and content.
+- **Tất cả / Đã ghim / Thùng rác** — ba thẻ lọc (chip) phía trên danh sách · three filter chips above the list.
+- **Ghim, gắn nhãn màu, nhân bản, sao chép nội dung** — các biểu tượng trên thanh công cụ của trình soạn thảo · **Pin, colour label, duplicate, copy content** — icons on the editor toolbar.
+- **Xoá** chuyển ghi chú vào **Thùng rác** (giữ 30 ngày, có thể khôi phục); một thông báo **Hoàn tác** hiện ra ngay lập tức. **Delete** moves a note to **Trash** (kept 30 days, restorable); an **Undo** snackbar appears immediately.
 
-### 📄 Giấy phép
+### ⌨️ Phím tắt · Keyboard shortcuts
 
-Dự án được phát hành theo giấy phép MIT — xem tệp [LICENSE](LICENSE) để biết chi tiết.
+| Thao tác · Action | Phím · Shortcut |
+|---|---|
+| Ghi chú mới · New note | `Ctrl/⌘ + Shift + N` |
+| Sao chép nội dung · Copy content | `Ctrl/⌘ + Shift + C` |
+| Tìm kiếm · Focus search | `Ctrl/⌘ + Shift + F` |
+| Ghim / bỏ ghim · Pin / unpin | `Ctrl/⌘ + Shift + P` |
+| Đóng bảng đang mở · Close open panel | `Esc` |
 
-<p align="center">
-  Được phát triển bởi <strong>gnort67</strong> · cùng sự hỗ trợ của AI <strong>Claude</strong> (Anthropic) ❤️
-</p>
+### ⚙️ Trang Cài đặt · Settings page
+
+Nhấn biểu tượng **bánh răng** trong popup để mở trang Cài đặt đầy đủ (một tab riêng), gồm:
+Click the **gear** icon in the popup to open the full Settings page (a separate tab), covering:
+
+- **Chung / General** — ngôn ngữ hiển thị, hiện/ẩn thanh bên mặc định · display language, default sidebar visibility.
+- **Giao diện / Appearance** — Sáng / Tối / Theo hệ thống, màu nhãn mặc định cho ghi chú mới · Light / Dark / System, default colour label for new notes.
+- **Soạn thảo / Editor** — cỡ chữ nội dung, độ trễ tự động lưu, xem trước trực tiếp · content font size, autosave delay, live preview.
+- **Dữ liệu / Data** — xuất/nhập ghi chú, **xuất/nhập tệp cài đặt**, khôi phục cài đặt mặc định, dọn thùng rác, xoá toàn bộ ghi chú · export/import notes, **export/import a settings file**, reset to defaults, empty trash, delete all notes.
+- **Giới thiệu / About** — phiên bản, tác giả, giấy phép, liên kết tới trang giới thiệu, danh sách phím tắt · version, author, license, link to the landing page, shortcut list.
+
+### 🌐 Trang giới thiệu · Landing page
+
+Nhấn biểu tượng ⓘ trong popup (hoặc nút **Xem trang giới thiệu** trong Cài đặt) để mở một trang giới thiệu đầy đủ về QuickNote: tính năng, hướng dẫn cài đặt, và cam kết quyền riêng tư.
+Click the ⓘ icon in the popup (or the **View landing page** button in Settings) to open a full introduction to QuickNote: features, install guide, and privacy commitment.
+
+---
+
+## 🗂 Cấu trúc dự án · Project structure
+
+```
+quicknote-extension/
+├── manifest.json          # Cấu hình Manifest V3 · MV3 configuration
+├── popup.html/.css/.js    # Giao diện chính (ghi chú) · Main UI (notes)
+├── options.html/.css/.js  # Trang Cài đặt riêng · Dedicated Settings page
+├── landing.html/.css/.js  # Trang giới thiệu · Landing / about page
+├── shared/
+│   ├── theme.css           # Design tokens Material Design 3 dùng chung
+│   ├── i18n.js              # Từ điển song ngữ VI/EN + hàm dịch
+│   ├── settings.js          # Giá trị mặc định & truy cập chrome.storage
+│   └── ripple.js            # Hiệu ứng ripple Material dùng chung
+├── icons/                  # Biểu tượng ứng dụng (16/32/48/128/512px)
+└── LICENSE
+```
+
+Toàn bộ mã nguồn được viết mới hoàn toàn theo hướng **module hoá và có chú thích đầy đủ**: mỗi tệp có một khối mô tả ở đầu file, mỗi hàm có một dòng giải thích mục đích. Các hằng số và chuỗi văn bản được tập trung tại `shared/settings.js` và `shared/i18n.js` để tránh trùng lặp giữa popup, trang cài đặt và trang giới thiệu.
+
+The codebase was rewritten from the ground up to be **modular and thoroughly commented**: every file opens with a short description block, and every function has a one-line explanation of its purpose. Constants and strings are centralised in `shared/settings.js` and `shared/i18n.js` so popup, options and landing never drift out of sync.
+
+---
+
+## 🔐 Quyền riêng tư · Privacy
+
+QuickNote không có máy chủ backend, không thu thập dữ liệu người dùng và không hiển thị quảng cáo. Toàn bộ ghi chú và cài đặt được lưu bằng `chrome.storage.local` — chỉ tồn tại trên máy của bạn.
+
+QuickNote has no backend server, collects no user data, and shows no ads. All notes and settings are stored via `chrome.storage.local` — they exist only on your machine.
+
+**Quyền được yêu cầu · Permissions requested:** `storage` — chỉ để lưu ghi chú và tuỳ chỉnh cục bộ · only to save notes and preferences locally.
+
+---
+
+## 🛠 Công nghệ · Built with
+
+- HTML / CSS / vanilla JavaScript (không phụ thuộc thư viện ngoài · no external runtime dependencies)
+- [Material Design 3](https://m3.material.io/) — ngôn ngữ thiết kế · design language
+- [Be Vietnam Pro](https://fonts.google.com/specimen/Be+Vietnam+Pro) — phông chữ · typeface
+- Manifest V3 (Chrome / Edge / Brave / các trình duyệt gốc Chromium khác)
+
+---
+
+## 👤 Tác giả · Author
+
+**gnort67**, với sự hỗ trợ của **Claude** — trợ lý AI của Anthropic — trong việc thiết kế giao diện, viết mã, sinh biểu tượng và biên soạn tài liệu.
+
+**gnort67**, with the help of **Claude** — Anthropic's AI assistant — for interface design, code, icon generation and documentation.
+
+---
+
+## 📄 Giấy phép · License
+
+Phát hành theo giấy phép **MIT** — xem [`LICENSE`](./LICENSE).
+Released under the **MIT License** — see [`LICENSE`](./LICENSE).
